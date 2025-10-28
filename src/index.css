@@ -1,0 +1,9 @@
+@import "tailwindcss";
+
+html, body, #root {
+	height: 100%;
+}
+
+body {
+	transition: background-color 150ms linear, color 150ms linear;
+}
