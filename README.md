@@ -1,73 +1,89 @@
-# React + TypeScript + Vite
+# JSON Tree Visualizer
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A lightweight React + Vite application that visualizes JSON as an interactive node graph using React Flow. Nodes and edges are generated from JSON input and can be exported as PNG images.
 
-Currently, two official plugins are available:
+---
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Features
 
-## React Compiler
+- Visualize arbitrary JSON structures as a node graph (React Flow).
+- Custom node rendering and color mapping.
+- Search and highlight nodes (matched node is enlarged and elevated).
+- Export the current view as PNG. The export includes SVG edges and excludes UI controls.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Tech stack
 
-## Expanding the ESLint configuration
+- React 19 + TypeScript
+- Vite
+- Tailwind CSS (v4)
+- React Flow
+- html-to-image (export to PNG)
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Quick start
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+Requirements
+- Node 18+ (or your preferred Node version)
+- npm
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+Install dependencies
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Run the dev server
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm run dev
 ```
+
+Build for production
+
+```bash
+npm run build
+```
+
+Preview the production build
+
+```bash
+npm run preview
+```
+
+## Exporting PNGs
+
+Click the Download button in the top-right controls to export the current view as a PNG. The app uses a clone-and-inline-styles approach to capture SVG edges correctly and temporarily hides floating UI controls during capture so they don't appear in the exported image.
+
+If you see UI controls in exported images, try the following:
+
+- Ensure the app is fully rendered and there are no dialogs or overlays open.
+- Add the CSS class `controls-panel-exclude` to any custom overlay elements so the exporter will exclude them.
+- Open an issue with browser/version details and a screenshot.
+
+## Where to change colors & node appearance
+
+- Node color mapping is in: `src/lib/jsonParser.ts` — edit the `nodeColors` mapping to change Tailwind classes used for node backgrounds.
+- Custom node markup and layout: `src/components/CustomNode.tsx`.
+
+## Important files
+
+- `src/App.tsx` — main application, React Flow wrapper, search and node/edge state.
+- `src/components/Controls.tsx` — zoom/fit/clear and PNG export logic. The export implementation hides controls live and removes them from the cloned DOM before capture.
+- `src/lib/jsonParser.ts` — converts JSON input into React Flow nodes and edges.
+- `tailwind.config.js` — Tailwind configuration (darkMode: 'class').
+
+## Notes about theming
+
+The project previously included theme toggling code. If you need to re-enable or modify theme behavior, look for theme-related state and class toggles in `src/App.tsx` and `src/components/Controls.tsx`.
+
+## Troubleshooting
+
+- Export missing edges: ensure the DOM is fully rendered and fonts/CSS aren't blocked. The exporter clones the React Flow container and inlines computed styles to capture SVG elements reliably.
+- Controls appearing in export: the exporter hides selectors `.react-flow__controls`, `.react-flow__minimap`, `.react-flow__panel`, and `.controls-panel-exclude`. If you add custom overlay elements, add the `controls-panel-exclude` class or update the selectors in `src/components/Controls.tsx`.
+
+## Contributing
+
+Contributions welcome. Open issues or PRs on the repository.
+
+## License
+
+No license file is included. Add a license (e.g., MIT) if you intend to publish this project as open source.
